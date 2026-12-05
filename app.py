@@ -165,7 +165,7 @@ def zona_carga(clave):
             hist = None
             if hist_f is not None:
                 hist = pd.read_csv(hist_f, compression='gzip' if hist_f.name.endswith('.gz') else None)
-            with st.spinner(f'Puntuando {len(actual):,} clientes con el modelo…'.replace(',', ' ')):
+            with st.spinner(f'Puntuando {len(actual):,} clientes con el modelo (≈ 15–30 s)…'.replace(',', ' ')):
                 radar_n, enl = puntuar(actual, hist)
             ss['radar_subido'] = enriquecer(radar_n)
             ss['fuente'] = f'{act_f.name} · corte {str(actual.FECHA.max())[:7]} · {enl:.0%} con historial'
@@ -350,7 +350,8 @@ with tabs[1]:
 <div style="color:#64748B;font-size:.9rem;margin-top:2px">{c.GRUPO} · {c.CANAL}</div></div>""", unsafe_allow_html=True)
         with der:
             st.markdown('<div class="etq">Por qué llamarlo</div>', unsafe_allow_html=True)
-            for m in [x for x in [c.MOTIVO_1, c.MOTIVO_2, c.MOTIVO_3] if isinstance(x, str) and x]:
+            mots = [x for x in [c.MOTIVO_1, c.MOTIVO_2, c.MOTIVO_3] if isinstance(x, str) and x]
+            for m in mots or ['Su perfil se parece al de clientes que sí tomaron crédito']:
                 st.markdown(f'<div class="mot">✔️ {frase(m)}</div>', unsafe_allow_html=True)
             st.markdown('<div class="etq" style="margin-top:10px">Qué decir</div>', unsafe_allow_html=True)
             st.markdown(f'<div class="guion">{GUION[str(c.GRUPO)].format(asesor=nombre)}</div>', unsafe_allow_html=True)

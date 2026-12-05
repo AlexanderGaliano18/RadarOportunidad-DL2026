@@ -8,6 +8,8 @@ from src.datos import MODELOS
 from src.features import construir
 from src.modelo import motivos
 
+N_MOTIVOS = 10000
+
 FICHA = ['ID_REGISTRO', 'NROENT_TOT_RCC', 'SOW_ENT', 'SALCAP_TOT_RCC', 'SALDO_VIGENTE', 'INGRESO',
          'AVANCE_CUO_TOT', 'MESES_PENDIENTES_MAX', 'TASA_MAXIMA_ACTUAL_ENT', 'ANTIGÜEDAD_SF',
          'NRO_DESEMBOLSOS_ENT_ULT60M', 'PEOR_CALIFICACION_RCC_ULT12M', 'PEOR_ATRASO_RCC',
@@ -43,6 +45,10 @@ def puntuar(actual, historico=None, modelos=None):
     radar = act[FICHA].copy()
     radar['PEOR_CALIFICACION_RCC_ULT12M'] = radar['PEOR_CALIFICACION_RCC_ULT12M'].astype(str)
     radar.insert(1, 'PROBABILIDAD', p)
-    radar = pd.concat([radar, motivos(modelos[0], act, cols)], axis=1)
+    # Motivos (SHAP) solo para los clientes con mayor probabilidad: son los que llegan a la cola del asesor.
+    # Calcularlos para toda la cartera toma ~80 s; así baja a ~12 s.
+    top = act.iloc[np.argsort(-p)[:N_MOTIVOS]]
+    mot = motivos(modelos[0], top, cols).reindex(act.index).fillna('')
+    radar = pd.concat([radar, mot], axis=1)
     enlazados = float(act.PREV.notna().mean())
     return radar.reset_index(drop=True), enlazados
