@@ -86,6 +86,40 @@ div[data-testid="stVerticalBlockBorderWrapper"] {background: #fff; border-radius
 .nota {font-size: .82rem; color: #64748B;}
 .etq {font-size: .76rem; color: #64748B; text-transform: uppercase; letter-spacing: .05em; font-weight: 700;}
 .chipv {display:inline-block; padding: 3px 10px; border-radius: 8px; font-size: .8rem; font-weight: 700; background:#ECFEFF; color:#0F766E; border:1px solid #99F6E4;}
+.g2 {display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+.g4 {display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px;}
+.g2c {display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;}
+.cab {display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;}
+/* ---------- tablets ---------- */
+@media (max-width: 1024px) {
+  .block-container {padding-left: 1rem; padding-right: 1rem;}
+  .kpi .val {font-size: 1.6rem;} .prob {font-size: 3rem;} .cliente {font-size: 1.7rem;}
+  .g4 {grid-template-columns: repeat(2, 1fr);}
+  .strip {flex-wrap: wrap;} .strip .bar {flex-basis: 100%; order: 3;}
+  div[data-testid="stPopover"] button p {font-size: .85rem;}
+  .fila .of {font-size: .75rem;}
+}
+/* ---------- móviles ---------- */
+@media (max-width: 640px) {
+  div[data-testid="stPopover"] button {min-height: 42px;}
+  .block-container {padding: .6rem .6rem 2rem .6rem;}
+  .nav {flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px;}
+  .nav .der {text-align: left;}
+  .card {padding: 16px 14px;}
+  .cab {flex-direction: column;}
+  .prob, .probl {text-align: left;} .prob {font-size: 2.6rem;}
+  .cliente {font-size: 1.4rem;}
+  .g2 {grid-template-columns: 1fr;}
+  .g4 {grid-template-columns: 1fr 1fr; gap: 8px;}
+  .tile .v {font-size: 1.1rem;}
+  .oferta {padding: 12px 14px;} .oferta .t {font-size: 1.15rem;} .oferta .coin {width: 40px; height: 40px; font-size: 1.1rem;}
+  .quote {font-size: .98rem;}
+  .ahorro {gap: 12px;} .ahorro .v, .ahorro .vv {font-size: 1.05rem;}
+  .strip {gap: 8px;} .pill {font-size: .75rem; padding: 4px 9px;}
+  .kpi {min-height: auto;} .kpi .val {font-size: 1.45rem;}
+  button[data-baseweb="tab"] p {font-size: .85rem !important;}
+  .fila .of {display: none;}
+}
 </style>""", unsafe_allow_html=True)
 
 
@@ -262,7 +296,7 @@ prio = radar.GRUPO.astype(str).isin(ORDEN_GRUPOS[:2])
 # ------------------------------------------------------------------ barra superior
 st.markdown(f"""<div class="nav"><div class="logo">📡 Radar de <span>Oportunidad</span></div>
 <div class="der">{'Administrador' if ss.admin else 'Asesor'} · {FUENTE}<br><b>{n(N)} clientes · modelo LightGBM · AUC validado 0,729</b></div></div>""", unsafe_allow_html=True)
-a1, a2, a3, a4 = st.columns([5, 1, 1, 1])
+a1, a2, a3, a4 = st.columns([2.2, 1, 1, 1])
 with a2:
     with st.popover('📤 Cargar datos', width='stretch'):
         zona_carga('menu')
@@ -424,16 +458,16 @@ with tabs[1]:
             otros = soles(c.DEUDA_OTRAS)
             cred5 = int(c.NRO_DESEMBOLSOS_ENT_ULT60M) if pd.notna(c.NRO_DESEMBOLSOS_ENT_ULT60M) else 0
             st.markdown(f"""<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div class="cab">
 <div><div class="sig">SIGUIENTE LLAMADA · {len(hechos_ids) + 1} DE {meta}</div><div class="cliente">Cliente {c.ID_REGISTRO}</div>
 <div class="sub2">{c.CANAL} · {grupo}</div><div style="margin-top:8px"><span class="badge b-teal">{grupo.replace(' ', ' · ', 1)}</span> {sem_html}</div></div>
 <div><div class="prob">{pr:.0%}</div><div class="probl">probabilidad de pedir crédito<br>este mes · <b>{nivel}</b></div></div></div>
 <div class="oferta"><div class="coin">💳</div><div><div class="k">QUÉ OFRECER</div><div class="t">{c.OFERTA}</div><div class="d">{desc}</div></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="g2">
 <div class="box"><div class="k">POR QUÉ LO LLAMAS</div>{razones}</div>
 <div class="box"><div class="k">QUÉ DECIR</div><div class="quote">“{guion}”</div></div></div>
 {sim_html}
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px">
+<div class="g4">
 <div class="tile"><div class="k">Bancos con deuda</div><div class="v">{int(c.NROENT_TOT_RCC)}</div></div>
 <div class="tile"><div class="k">Deuda en otros bancos</div><div class="v">{otros}</div></div>
 <div class="tile"><div class="k">Avance de cuotas</div><div class="v">{c.AVANCE_CUO_TOT:.0f}%</div></div>
@@ -458,7 +492,7 @@ with tabs[1]:
 <div class="nota" style="margin-top:10px">Los grupos B y C salen por WhatsApp y SMS automáticos; no entran a la cola de llamadas.</div></div>""", unsafe_allow_html=True)
         st.write('')
         st.markdown(f"""<div class="card" style="padding:18px 20px"><div class="ptit">Ya llamados hoy</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<div class="g2c">
 <div class="cnt" style="background:#DCFCE7;color:#166534"><div class="v">{c_int}</div><div class="k">Interesados</div></div>
 <div class="cnt" style="background:#FEF3C7;color:#92400E"><div class="v">{c_vol}</div><div class="k">Volver a llamar</div></div>
 <div class="cnt" style="background:#F1F5F9;color:#475569"><div class="v">{c_noc}</div><div class="k">No contestan</div></div>
