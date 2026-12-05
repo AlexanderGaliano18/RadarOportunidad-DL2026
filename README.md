@@ -17,8 +17,8 @@ Requisitos: Python 3.11 o superior (probado con 3.13).
 
 ```bash
 # 1. Clonar
-git clone https://github.com/<usuario>/<repo>.git
-cd <repo>
+git clone https://github.com/AlexanderGaliano18/RadarOportunidad-DL2026.git
+cd RadarOportunidad-DL2026
 
 # 2. Entorno e instalación de librerías (versiones fijas)
 python -m venv .venv
