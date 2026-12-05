@@ -21,67 +21,77 @@ try:  # credenciales de demo; en Streamlit Cloud se cambian en Settings → Secr
 except Exception:
     ADMIN_USER, ADMIN_PASS = 'admin', 'admin123'
 
-# ------------------------------------------------------------------ estilo
-TEMAS = {
-    '1 · Azul banca': dict(h1='#0B1B3F', h2='#1D4ED8', pri='#1D4ED8', bg='#F4F6FA', suave='#EFF6FF', txt_hero='#DBE4FF',
-                           grupos=['#1E3A8A', '#2563EB', '#60A5FA', '#BFDBFE', '#E2E8F0'], kpi='tarjeta', hero='grande'),
-    '2 · Verde fintech': dict(h1='#064E3B', h2='#10B981', pri='#059669', bg='#F2F7F5', suave='#ECFDF5', txt_hero='#D1FAE5',
-                              grupos=['#065F46', '#059669', '#34D399', '#A7F3D0', '#E5E7EB'], kpi='borde', hero='grande'),
-    '3 · Ejecutivo oscuro': dict(h1='#0B0F19', h2='#1F2937', pri='#B8860B', bg='#ECEEF2', suave='#FBF6E9', txt_hero='#E5E7EB',
-                                 grupos=['#7C5A00', '#B8860B', '#D4A017', '#EED9A0', '#E5E7EB'], kpi='oscuro', hero='grande'),
-    '4 · Coral minimal': dict(h1='#FFFFFF', h2='#FFFFFF', pri='#EA580C', bg='#FAFAF9', suave='#FFF7ED', txt_hero='#57534E',
-                              grupos=['#9A3412', '#EA580C', '#FB923C', '#FED7AA', '#E7E5E4'], kpi='arriba', hero='compacto'),
-}
-_q = st.query_params.get('tema')
-if 'tema' not in st.session_state:
-    st.session_state['tema'] = next((k for k in TEMAS if _q and k.startswith(_q)), '1 · Azul banca')
-T = TEMAS[st.session_state['tema']]
-AZUL, GRIS, TINTA, SUAVE = T['pri'], '#CBD5E1', '#0F172A', '#64748B'
-COL_GRUPO = dict(zip(ORDEN_GRUPOS, T['grupos']))
-COL_SEM = {'Verde': '#16A34A', 'Amarillo': '#F59E0B', 'Rojo': '#DC2626'}
 
-KPI_CSS = {
-    'tarjeta': '.kpi {background:#fff; border-radius:16px; border:1px solid #E5E9F2; box-shadow:0 1px 2px rgba(15,23,42,.04);}',
-    'borde': '.kpi {background:#fff; border-radius:12px; border:1px solid #E5E9F2; border-left:6px solid PRI; box-shadow:0 2px 6px rgba(15,23,42,.05);}',
-    'oscuro': '.kpi {background:#111827; border-radius:16px; border:1px solid #1F2937;} .kpi .val {color:#F9FAFB !important;} .kpi .lab {color:#D4A017 !important;} .kpi .sub {color:#9CA3AF !important;}',
-    'arriba': '.kpi {background:#fff; border-radius:10px; border:1px solid #E7E5E4; border-top:4px solid PRI;}',
-}[T['kpi']].replace('PRI', T['pri'])
-HERO_CSS = ('.hero {background: linear-gradient(120deg, H1 0%, H2 100%); color:#fff; border-radius:18px; padding:22px 28px; margin-bottom:18px;} .hero h1 {color:#fff;}'
-            if T['hero'] == 'grande' else
-            '.hero {background:#fff; border-bottom:3px solid PRI; border-radius:0; padding:8px 4px 14px 4px; margin-bottom:14px;} .hero h1 {color:#1C1917 !important; font-size:1.6rem !important;} .hero .tag {background:#F5F5F4 !important; color:#44403C !important;}'
-            ).replace('H1', T['h1']).replace('H2', T['h2']).replace('PRI', T['pri'])
-
-st.markdown(("""
+# ------------------------------------------------------------------ estilo (azul marino + turquesa + dorado)
+NAVY, TEAL, TEAL_D, ORO, GRIS, TINTA, SUAVE = '#0F172A', '#14B8A6', '#0F766E', '#F5B700', '#CBD5E1', '#0F172A', '#64748B'
+AZUL = TEAL
+COL_GRUPO = dict(zip(ORDEN_GRUPOS, ['#0F766E', '#14B8A6', '#5EEAD4', '#CCFBF1', '#E2E8F0']))
+COL_SEM = {'Verde': '#16A34A', 'Amarillo': '#F5B700', 'Rojo': '#DC2626'}
+st.markdown("""
 <style>
 #MainMenu, footer {visibility: hidden;} header[data-testid="stHeader"] {display: none;}
-.stApp {background: BG;}
-.block-container {padding-top: 1.4rem; padding-bottom: 2rem; max-width: 1400px;}
-.hero h1 {font-size: 1.9rem; margin: 0; padding: 0; font-weight: 750;}
-.hero p {color: TXTHERO; margin: 4px 0 0 0; font-size: .98rem;}
-.hero .tag {display: inline-block; background: rgba(255,255,255,.16); border-radius: 999px; padding: 3px 12px; font-size: .8rem; margin-right: 6px; color: #fff;}
-.kpi {padding: 16px 18px; min-height: 128px;}
-.kpi .lab {font-size: .78rem; color: #64748B; text-transform: uppercase; letter-spacing: .05em; font-weight: 600;}
-.kpi .val {font-size: 2rem; font-weight: 750; color: #0F172A; line-height: 1.15; margin-top: 6px;}
-.kpi .sub {font-size: .85rem; color: #64748B; margin-top: 4px;}
-.kpi .ico {float: right; font-size: 1.35rem; opacity: .9;}
-.up {color: #15803D; font-weight: 600;} .down {color: #B91C1C; font-weight: 600;}
-div[data-testid="stVerticalBlockBorderWrapper"] {background: #fff; border-radius: 16px !important; border-color: #E5E9F2 !important;}
-.ptit {font-size: 1.02rem; font-weight: 700; color: #0F172A;}
-.cli {background: #fff; border-radius: 16px; padding: 20px 22px; border: 1px solid #E5E9F2;}
-.prob {font-size: 3.4rem; font-weight: 800; line-height: 1; color: PRI; margin: 6px 0;}
-.chip {display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: .85rem; margin: 2px 6px 2px 0;}
-.verde {background: #DCFCE7; color: #166534;} .amarillo {background: #FEF3C7; color: #92400E;} .rojo {background: #FEE2E2; color: #991B1B;}
-.alta {background: #FFEDD5; color: #9A3412;} .media {background: #DBEAFE; color: #1E40AF;} .baja {background: #F1F5F9; color: #334155;}
-.guion {background: SUAVEBG; border-left: 4px solid PRI; padding: 14px 18px; border-radius: 10px; font-size: 1.04rem; line-height: 1.55; color: #0F172A;}
-.ahorro {background: linear-gradient(120deg, #ECFDF5, #F0FDF4); border: 1px solid #BBF7D0; border-radius: 14px; padding: 14px 18px; margin: 4px 0 12px 0;}
-.ahorro .fila {display: flex; align-items: center; gap: 18px; margin: 6px 0;} .ahorro .num {font-size: 1.45rem; font-weight: 750; color: #0F172A;}
-.ahorro .mini {font-size: .8rem; color: #475569;} .ahorro .flecha {font-size: 1.4rem; color: #94A3B8;} .verdeok {color: #15803D !important;}
-.mot {background: #F8FAFC; border: 1px solid #E5E9F2; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px;}
-.etq {font-size: .76rem; color: #64748B; text-transform: uppercase; letter-spacing: .05em; font-weight: 600;}
-div[data-testid="stTabs"] button p {font-size: 1rem; font-weight: 600;}
-div[data-testid="stTabs"] button[aria-selected="true"] p {color: PRI;}
-""" + HERO_CSS + KPI_CSS + """
-</style>""").replace('BG', T['bg']).replace('TXTHERO', T['txt_hero']).replace('SUAVEBG', T['suave']).replace('PRI', T['pri']), unsafe_allow_html=True)
+.stApp {background: #F1F5F9;}
+.block-container {padding-top: 1rem; padding-bottom: 2rem; max-width: 1440px;}
+.nav {background: #0F172A; border-radius: 14px; padding: 14px 22px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;}
+.nav .logo {color: #fff; font-weight: 800; font-size: 1.25rem;} .nav .logo span {color: #14B8A6;}
+.nav .der {text-align: right; color: #94A3B8; font-size: .8rem; line-height: 1.25;} .nav .der b {color: #fff; font-size: .95rem;}
+div[data-baseweb="tab-list"] {gap: 8px;}
+button[data-baseweb="tab"] {background: #fff; border-radius: 10px; padding: 6px 16px; border: 1px solid #E2E8F0;}
+button[data-baseweb="tab"] p {font-weight: 650; color: #334155; font-size: .98rem;}
+button[data-baseweb="tab"][aria-selected="true"] {background: #14B8A6; border-color: #14B8A6;}
+button[data-baseweb="tab"][aria-selected="true"] p {color: #fff;}
+div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] {display: none !important;}
+.kpi {background: #fff; border-radius: 16px; padding: 16px 18px; min-height: 118px; border: 1px solid #E2E8F0;}
+.kpi .lab {font-size: .85rem; color: #475569; font-weight: 600;}
+.kpi .val {font-size: 2rem; font-weight: 800; color: #0F172A; line-height: 1.15; margin-top: 6px;}
+.kpi .sub {font-size: .82rem; color: #64748B; margin-top: 4px;}
+.kpi .ico {float: right; font-size: 1.25rem;}
+.kpi.dark {background: #0F172A; border-color: #0F172A;} .kpi.dark .lab {color: #CBD5E1;} .kpi.dark .val {color: #F5B700;} .kpi.dark .sub {color: #94A3B8;}
+.kpi.teal .val {color: #0D9488;} .kpi.oro .val {color: #CA8A04;}
+.up {color: #0D9488; font-weight: 700;}
+div[data-testid="stVerticalBlockBorderWrapper"] {background: #fff; border-radius: 16px !important; border-color: #E2E8F0 !important;}
+.ptit {font-size: 1.05rem; font-weight: 750; color: #0F172A;}
+.badge {display:inline-block; padding: 3px 10px; border-radius: 8px; font-size: .78rem; font-weight: 700;}
+.b-teal {background: #14B8A6; color: #fff;} .b-tealsoft {background: #CCFBF1; color: #0F766E;} .b-oro {background: #FEF3C7; color: #92400E;}
+.b-verde {background: #DCFCE7; color: #166534;} .b-amar {background: #FEF3C7; color: #92400E;} .b-gris {background: #F1F5F9; color: #475569;} .b-rojo {background: #FEE2E2; color: #B91C1C;}
+.strip {background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 12px 18px; display: flex; align-items: center; gap: 18px; margin-bottom: 14px;}
+.strip .t {font-weight: 750; white-space: nowrap;} .strip .bar {flex: 1; height: 10px; background: #E2E8F0; border-radius: 999px; overflow: hidden;}
+.strip .bar div {height: 100%; background: #14B8A6; border-radius: 999px;}
+.pill {padding: 5px 12px; border-radius: 999px; font-size: .85rem; font-weight: 650; white-space: nowrap;}
+.card {background: #fff; border: 1px solid #E2E8F0; border-radius: 18px; padding: 22px 26px;}
+.sig {color: #0D9488; font-size: .8rem; font-weight: 800; letter-spacing: .12em;}
+.cliente {font-size: 2.1rem; font-weight: 800; color: #0F172A; margin: 2px 0;}
+.sub2 {color: #64748B; font-size: .95rem;}
+.prob {font-size: 3.8rem; font-weight: 800; color: #14B8A6; line-height: 1; text-align: right;}
+.probl {color: #475569; font-size: .85rem; text-align: right;}
+.oferta {background: #0F172A; border-radius: 14px; padding: 16px 20px; display: flex; gap: 16px; align-items: center; margin: 16px 0;}
+.oferta .coin {width: 52px; height: 52px; border-radius: 999px; background: #F5B700; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;}
+.oferta .k {color: #94A3B8; font-size: .75rem; font-weight: 800; letter-spacing: .1em;} .oferta .t {color: #fff; font-size: 1.45rem; font-weight: 800;} .oferta .d {color: #CBD5E1; font-size: .9rem;}
+.box {border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; height: 100%;}
+.box .k {color: #64748B; font-size: .78rem; font-weight: 800; letter-spacing: .06em; margin-bottom: 8px;}
+.num {display: inline-flex; width: 24px; height: 24px; border-radius: 999px; background: #CCFBF1; color: #0F766E; font-weight: 800; font-size: .8rem; align-items: center; justify-content: center; margin-right: 10px;}
+.razon {margin: 8px 0; color: #0F172A;}
+.quote {font-style: italic; color: #1E293B; font-size: 1.05rem; line-height: 1.6;}
+.tile {background: #F1F5F9; border-radius: 12px; padding: 10px 14px;} .tile .k {font-size: .78rem; color: #475569; font-weight: 600;} .tile .v {font-size: 1.35rem; font-weight: 800; color: #0F172A;}
+.ahorro {background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 10px 16px; margin: 12px 0 4px 0; display: flex; gap: 22px; align-items: center; flex-wrap: wrap;}
+.ahorro .k {font-size: .75rem; color: #047857; font-weight: 800; letter-spacing: .06em;} .ahorro .v {font-size: 1.2rem; font-weight: 800; color: #0F172A;} .ahorro .vv {font-size: 1.2rem; font-weight: 800; color: #15803D;}
+.fila {display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F1F5F9;}
+.fila .id {font-weight: 750; color: #0F172A;} .fila .of {font-size: .82rem; color: #64748B;} .fila .pp {margin-left: auto; font-weight: 800; font-size: 1.05rem;}
+.cnt {border-radius: 12px; padding: 10px 14px;} .cnt .v {font-size: 1.5rem; font-weight: 800;} .cnt .k {font-size: .85rem;}
+.st-key-r_Interesado button {background: #16A34A !important; color: #fff !important; border: none !important; min-height: 64px;}
+.st-key-r_Volver button {background: #F5B700 !important; color: #0F172A !important; border: none !important; min-height: 64px;}
+.st-key-r_NoContesta button {background: #E2E8F0 !important; color: #0F172A !important; border: none !important; min-height: 64px;}
+.st-key-r_NoInteresado button {background: #fff !important; color: #DC2626 !important; border: 2px solid #DC2626 !important; min-height: 64px;}
+.st-key-r_Interesado button p, .st-key-r_Volver button p, .st-key-r_NoContesta button p, .st-key-r_NoInteresado button p {font-weight: 800; font-size: 1.05rem;}
+.nota {font-size: .82rem; color: #64748B;}
+.etq {font-size: .76rem; color: #64748B; text-transform: uppercase; letter-spacing: .05em; font-weight: 700;}
+.chipv {display:inline-block; padding: 3px 10px; border-radius: 8px; font-size: .8rem; font-weight: 700; background:#ECFEFF; color:#0F766E; border:1px solid #99F6E4;}
+</style>""", unsafe_allow_html=True)
+
+
+def kpi(col, ico, lab, val, sub='', estilo=''):
+    col.markdown(f'<div class="kpi {estilo}"><span class="ico">{ico}</span><div class="lab">{lab}</div>'
+                 f'<div class="val">{val}</div><div class="sub">{sub}</div></div>', unsafe_allow_html=True)
 
 
 def n(x, d=0):
@@ -92,9 +102,6 @@ def soles(x):
     return 'S/ ' + n(x) if pd.notna(x) else 's/d'
 
 
-def kpi(col, ico, lab, val, sub=''):
-    col.markdown(f'<div class="kpi"><span class="ico">{ico}</span><div class="lab">{lab}</div>'
-                 f'<div class="val">{val}</div><div class="sub">{sub}</div></div>', unsafe_allow_html=True)
 
 
 def caja(titulo, nota=''):
@@ -251,20 +258,24 @@ captados = esp_c * ss.captura; ingreso = captados * ss.ticket * ss.margen
 costo, costo_az = ase * ss.costo_asesor, ase_az * ss.costo_asesor
 prio = radar.GRUPO.astype(str).isin(ORDEN_GRUPOS[:2])
 
-# ------------------------------------------------------------------ cabecera
-cab, acc = st.columns([5, 1], vertical_alignment='center')
-cab.markdown(f"""<div class="hero"><h1>📡 Radar de oportunidad</h1>
-<p>A quién llamar primero para colocar crédito de consumo en octubre 2025 · {n(N)} clientes con crédito vigente</p>
-<div style="margin-top:10px"><span class="tag">Modelo LightGBM · AUC validado 0,729</span><span class="tag">📄 {FUENTE}</span>
-<span class="tag">{'🔓 Administrador' if ss.admin else '👤 Asesor'}</span></div></div>""", unsafe_allow_html=True)
-with acc:
-    with st.popover('🎨 Diseño', width='stretch'):
-        st.radio('Colores', list(TEMAS), key='tema')
-        st.radio('Distribución del dashboard', ['A · KPIs arriba', 'B · KPIs a la izquierda', 'C · Dos columnas'], key='layout')
+
+# ------------------------------------------------------------------ barra superior
+st.markdown(f"""<div class="nav"><div class="logo">📡 Radar de <span>Oportunidad</span></div>
+<div class="der">{'Administrador' if ss.admin else 'Asesor'} · {FUENTE}<br><b>{n(N)} clientes · modelo LightGBM · AUC validado 0,729</b></div></div>""", unsafe_allow_html=True)
+a1, a2, a3, a4 = st.columns([5, 1, 1, 1])
+with a2:
     with st.popover('📤 Cargar datos', width='stretch'):
         zona_carga('menu')
         if 'radar_subido' in ss and radar_local is not None and st.button('Volver a los datos de septiembre', width='stretch'):
             ss.pop('radar_subido'); ss.pop('fuente', None); st.rerun()
+with a3:
+    with st.popover('⚙️ Supuestos', width='stretch'):
+        st.slider('Tasa que hoy paga en otras entidades (TEA)', 0.15, 1.20, key='tasa_ref', step=0.01)
+        st.slider('Tasa que ofrece el banco (TEA)', 0.10, 0.80, key='tasa_banco', step=0.01)
+        st.number_input('Plazo de la oferta (meses)', 6, 72, key='plazo', step=6)
+        st.slider('Factor estacional', 0.5, 2.0, key='factor', step=0.05, help='1,0 = mes normal. Julio 2025 fue 1,45×.')
+        st.caption('Los parámetros de campaña están en Vista gerente.')
+with a4:
     if ss.admin:
         if st.button('Cerrar sesión', width='stretch'):
             ss.admin = False; st.rerun()
@@ -277,30 +288,16 @@ with acc:
                         ss.admin = True; st.rerun()
                     else:
                         st.error('Usuario o contraseña incorrectos')
-    with st.popover('⚙️ Supuestos', width='stretch'):
-        st.slider('% de la cartera a contactar', 5, 100, key='pct', step=5)
-        st.number_input('Contactos por asesor al mes', 100, 5000, key='prod', step=20)
-        st.slider('Factor estacional', 0.5, 2.0, key='factor', step=0.05, help='1,0 = mes normal. Julio 2025 fue 1,45×.')
-        st.slider('Captura del banco', 0.05, 1.0, key='captura', step=0.05, help='Parte de los desembolsos del sistema que se lleva el banco.')
-        st.number_input('Ticket promedio (S/)', 500, 100000, key='ticket', step=100)
-        st.slider('Margen neto sobre el monto', 0.01, 0.30, key='margen', step=0.01)
-        st.number_input('Costo mensual por asesor (S/)', 500, 20000, key='costo_asesor', step=100)
-        st.markdown('**Simulador de ahorro (ficha del asesor)**')
-        st.slider('Tasa que hoy paga en otras entidades (TEA)', 0.15, 1.20, key='tasa_ref', step=0.01)
-        st.slider('Tasa que ofrece el banco (TEA)', 0.10, 0.80, key='tasa_banco', step=0.01)
-        st.number_input('Plazo de la oferta (meses)', 6, 72, key='plazo', step=6)
-        st.caption('Supuestos: no están en la base; ajústalos con datos del banco.')
 
-nombres = ['📊 Dashboard', '📞 Llamar ahora', '🗂️ Mis resultados']
+nombres = ['📊 Dashboard', '📞 Mi cola de llamadas']
 if ss.admin:
-    nombres += ['💰 Capacidad y ROI', '🧠 Modelo', '🧪 Calidad de datos']
+    nombres += ['👔 Vista gerente', '✅ Backtest', '🧪 Calidad de datos']
 tabs = st.tabs(nombres)
 
-# ================================================================== DASHBOARD
 with tabs[0]:
     if DEMO:
         st.info('🧪 **Modo demo** con clientes sintéticos para mostrar el flujo. Para usar la cartera real, sube `prueba.csv` en **📤 Cargar datos** (arriba a la derecha).')
-    lay = ss.get('layout', 'A · KPIs arriba')
+    lay = 'A'
     if lay.startswith('B'):
         izq_k, cont = st.columns([1, 3.3], gap='medium')
         k = [izq_k] * 5
@@ -378,165 +375,211 @@ with tabs[0]:
                                'Deuda en otros bancos': st.column_config.NumberColumn(format='S/ %.0f')})
             st.caption('Valores esperados según el score de septiembre. Ningún grupo ni acción usa género, estado civil ni edad.')
 
-# ================================================================== ASESOR
+
+# ================================================================== MI COLA DE LLAMADAS
 with tabs[1]:
-    f = st.columns([1.3, 1, 1, 1, 1.4])
-    nombre = f[0].text_input('Tu nombre', 'Asesor')
-    n_ase = f[1].number_input('Asesores', 1, 100, 16)
-    mi = f[2].number_input('Tu número', 1, int(n_ase), 1)
-    meta = f[3].number_input('Meta del día', 10, 200, 60, 5)
-    canal = f[4].selectbox('Canal', ['Llamada de asesor', 'WhatsApp + seguimiento'])
+    with st.expander('👤 Mi jornada: nombre, número de asesor, meta y canal', expanded=False):
+        f = st.columns([1.3, 1, 1, 1, 1.4])
+        nombre = f[0].text_input('Tu nombre', 'Asesor')
+        n_ase = f[1].number_input('Asesores', 1, 100, 16)
+        mi = f[2].number_input('Tu número', 1, int(n_ase), 1)
+        meta = f[3].number_input('Meta del día', 10, 200, 40, 5)
+        canal = f[4].selectbox('Canal', ['Llamada de asesor', 'WhatsApp + seguimiento'])
     pool = radar[(radar.CANAL == canal) & (radar.SEMAFORO != 'Rojo')].reset_index(drop=True)
     mia = pool[pool.index % n_ase == (mi - 1)]
     pend = mia[~mia.ID_REGISTRO.isin(res)]
-    hechos = sum(1 for i in mia.ID_REGISTRO if i in res)
-    inter = sum(1 for i in mia.ID_REGISTRO if res.get(i) == 'Interesado')
+    hechos_ids = [i for i in mia.ID_REGISTRO if i in res]
+    cnt = pd.Series([res[i] for i in hechos_ids]).value_counts() if hechos_ids else pd.Series(dtype=int)
+    c_int, c_vol, c_noc, c_noi = (int(cnt.get(x, 0)) for x in ['Interesado', 'Volver a llamar', 'No contesta', 'No interesado'])
+    st.markdown(f"""<div class="strip"><div class="t">Hoy: {len(hechos_ids)} de {meta} llamadas</div>
+<div class="bar"><div style="width:{min(len(hechos_ids) / meta, 1) * 100:.0f}%"></div></div>
+<span class="pill b-verde">{c_int} interesados</span><span class="pill b-amar">{c_vol} volver a llamar</span>
+<span class="pill b-gris">{c_noc} no contestan</span><span class="pill b-rojo">{c_noi} no interesados</span></div>""", unsafe_allow_html=True)
 
-    k = st.columns(4)
-    kpi(k[0], '📋', 'En mi cola', n(len(pend)), canal)
-    kpi(k[1], '✅', 'Contactados hoy', f'{hechos}/{meta}', f'{min(hechos / meta, 1):.0%} de la meta')
-    kpi(k[2], '🤝', 'Interesados', inter, f'{inter / hechos:.0%} de conversión' if hechos else 'aún sin llamadas')
-    kpi(k[3], '🎯', 'Prob. media de mi cola', f'{pend.PROBABILIDAD.head(meta).mean():.0%}' if len(pend) else '-', 'próximos clientes del día')
-    st.progress(min(hechos / meta, 1.0))
-
-    if pend.empty:
-        st.success('¡Terminaste tu cola! 🎉')
-    else:
-        c = pend.iloc[0]; pr = c.PROBABILIDAD; sem = str(c.SEMAFORO)
-        nivel, cls = ('🔥 Prioridad alta', 'alta') if pr >= 0.40 else ('Prioridad media', 'media') if pr >= 0.25 else ('Prioridad baja', 'baja')
-        sem_txt = {'Verde': '🟢 Apto para ofrecer', 'Amarillo': '🟡 Revisar capacidad de pago'}[sem]
-        izq, der = st.columns([1, 2.1], gap='medium')
-        with izq:
-            st.markdown(f"""<div class="cli"><div class="etq">Cliente</div><div style="font-size:1.3rem;font-weight:700">{c.ID_REGISTRO}</div>
-<div class="etq" style="margin-top:14px">Probabilidad de tomar crédito</div><div class="prob">{pr:.0%}</div>
-<span class="chip {cls}">{nivel}</span><span class="chip {sem.lower()}">{sem_txt}</span>
-<div class="etq" style="margin-top:16px">Qué ofrecer</div><div style="font-size:1.15rem;font-weight:700">{c.OFERTA}</div>
-<div style="color:#64748B;font-size:.9rem;margin-top:2px">{c.GRUPO} · {c.CANAL}</div></div>""", unsafe_allow_html=True)
-        with der:
-            st.markdown('<div class="etq">Por qué llamarlo</div>', unsafe_allow_html=True)
-            mots = [x for x in [c.MOTIVO_1, c.MOTIVO_2, c.MOTIVO_3] if isinstance(x, str) and x]
-            for m in mots or ['Su perfil se parece al de clientes que sí tomaron crédito']:
-                st.markdown(f'<div class="mot">✔️ {frase(m)}</div>', unsafe_allow_html=True)
+    izq, der = st.columns([2.45, 1], gap='medium')
+    with izq:
+        if pend.empty:
+            st.success('¡Terminaste tu cola! 🎉')
+        else:
+            c = pend.iloc[0]; pr = c.PROBABILIDAD; sem = str(c.SEMAFORO); grupo = str(c.GRUPO)
+            nivel = 'ALTA' if pr >= 0.40 else 'MEDIA' if pr >= 0.25 else 'BAJA'
+            sem_html = '<span class="badge b-verde">● Apto para ofrecer</span>' if sem == 'Verde' else '<span class="badge b-amar">● Revisar capacidad de pago</span>'
+            desc = {'A1 Caliente multibanca': 'Unificar sus créditos de otros bancos en una sola cuota',
+                    'A2 Caliente leal': 'Ampliar o renovar su crédito con nosotros',
+                    'B Tibio alto': 'Oferta pre-aprobada con simulación de cuota'}.get(grupo, c.OFERTA)
+            mots = [frase(x) for x in [c.MOTIVO_1, c.MOTIVO_2, c.MOTIVO_3] if isinstance(x, str) and x] or ['Su perfil se parece al de clientes que sí tomaron crédito']
+            razones = ''.join(f'<div class="razon"><span class="num">{i + 1}</span>{m}</div>' for i, m in enumerate(mots))
             sim = simular(c)
+            guion = GUION[grupo].format(asesor=nombre, ahorro=soles(sim['ahorro']))
             if sim['tipo'] == 'compra':
-                st.markdown(f"""<div class="ahorro"><div class="etq">💡 Simulador de compra de deuda · {ss.plazo} meses</div>
-<div class="fila"><div><div class="mini">Hoy paga aprox.</div><div class="num">{soles(sim['cuota_hoy'])}</div></div>
-<div class="flecha">→</div><div><div class="mini">Con nosotros</div><div class="num">{soles(sim['cuota_banco'])}</div></div>
-<div class="flecha">=</div><div><div class="mini">Ahorra al mes</div><div class="num verdeok">{soles(sim['ahorro'])}</div></div></div>
-<div class="mini">Sobre {soles(sim['monto'])} de deuda en otras entidades · tasa {ss.tasa_ref:.0%} → {ss.tasa_banco:.0%} TEA (supuestos editables en ⚙️)</div></div>""", unsafe_allow_html=True)
+                sim_html = (f'<div class="ahorro"><div><div class="k">💡 HOY PAGA APROX.</div><div class="v">{soles(sim["cuota_hoy"])}/mes</div></div>'
+                            f'<div><div class="k">CON NOSOTROS</div><div class="v">{soles(sim["cuota_banco"])}/mes</div></div>'
+                            f'<div><div class="k">AHORRA</div><div class="vv">{soles(sim["ahorro"])}/mes</div></div>'
+                            f'<div class="nota">sobre {soles(sim["monto"])} · TEA {ss.tasa_ref:.0%} → {ss.tasa_banco:.0%} · {ss.plazo} meses</div></div>')
             else:
-                st.markdown(f"""<div class="ahorro"><div class="etq">💡 Simulador de ampliación · {ss.plazo} meses</div>
-<div class="fila"><div><div class="mini">Monto sugerido</div><div class="num">{soles(sim['monto'])}</div></div>
-<div class="flecha">→</div><div><div class="mini">Cuota mensual</div><div class="num">{soles(sim['cuota_banco'])}</div></div>
-<div class="flecha">=</div><div><div class="mini">Cuota / ingreso</div><div class="num">{sim['carga']}</div></div></div>
-<div class="mini">Monto = su ticket habitual · tasa del banco {ss.tasa_banco:.0%} TEA</div></div>""", unsafe_allow_html=True)
-            st.markdown('<div class="etq" style="margin-top:10px">Qué decir</div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="guion">{GUION[str(c.GRUPO)].format(asesor=nombre, ahorro=soles(sim['ahorro']))}</div>', unsafe_allow_html=True)
+                sim_html = (f'<div class="ahorro"><div><div class="k">💡 MONTO SUGERIDO</div><div class="v">{soles(sim["monto"])}</div></div>'
+                            f'<div><div class="k">CUOTA</div><div class="v">{soles(sim["cuota_banco"])}/mes</div></div>'
+                            f'<div><div class="k">CUOTA / INGRESO</div><div class="vv">{sim["carga"]}</div></div>'
+                            f'<div class="nota">TEA {ss.tasa_banco:.0%} · {ss.plazo} meses</div></div>')
+            otros = soles(c.DEUDA_OTRAS)
+            cred5 = int(c.NRO_DESEMBOLSOS_ENT_ULT60M) if pd.notna(c.NRO_DESEMBOLSOS_ENT_ULT60M) else 0
+            st.markdown(f"""<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div><div class="sig">SIGUIENTE LLAMADA · {len(hechos_ids) + 1} DE {meta}</div><div class="cliente">Cliente {c.ID_REGISTRO}</div>
+<div class="sub2">{c.CANAL} · {grupo}</div><div style="margin-top:8px"><span class="badge b-teal">{grupo.replace(' ', ' · ', 1)}</span> {sem_html}</div></div>
+<div><div class="prob">{pr:.0%}</div><div class="probl">probabilidad de pedir crédito<br>este mes · <b>{nivel}</b></div></div></div>
+<div class="oferta"><div class="coin">💳</div><div><div class="k">QUÉ OFRECER</div><div class="t">{c.OFERTA}</div><div class="d">{desc}</div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+<div class="box"><div class="k">POR QUÉ LO LLAMAS</div>{razones}</div>
+<div class="box"><div class="k">QUÉ DECIR</div><div class="quote">“{guion}”</div></div></div>
+{sim_html}
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px">
+<div class="tile"><div class="k">Bancos con deuda</div><div class="v">{int(c.NROENT_TOT_RCC)}</div></div>
+<div class="tile"><div class="k">Deuda en otros bancos</div><div class="v">{otros}</div></div>
+<div class="tile"><div class="k">Avance de cuotas</div><div class="v">{c.AVANCE_CUO_TOT:.0f}%</div></div>
+<div class="tile"><div class="k">Créditos en 5 años</div><div class="v">{cred5}</div></div></div></div>""", unsafe_allow_html=True)
             if sem == 'Amarillo':
                 st.warning('Antes de cerrar: confirma ingresos y que la nueva cuota no supere su capacidad de pago.')
-        d = st.columns(6)
-        meses = int(c.MESES_PENDIENTES_MAX)
-        for col, ico, lab, val in [(d[0], '🏦', 'Deuda en otros bancos', soles(c.DEUDA_OTRAS)), (d[1], '🔢', 'Bancos con deuda', int(c.NROENT_TOT_RCC)),
-                                   (d[2], '📈', 'Cuotas pagadas', f'{c.AVANCE_CUO_TOT:.0f} %'), (d[3], '⏳', 'Le quedan', f'{meses} ' + ('mes' if meses == 1 else 'meses')),
-                                   (d[4], '💵', 'Ingreso mensual', soles(c.INGRESO)),
-                                   (d[5], '％', 'Tasa actual', f'{c.TASA_MAXIMA_ACTUAL_ENT:.1f} %' if pd.notna(c.TASA_MAXIMA_ACTUAL_ENT) else 's/d')]:
-            col.markdown(f'<div class="kpi"><span class="ico">{ico}</span><div class="lab">{lab}</div>'
-                         f'<div class="val" style="font-size:1.35rem">{val}</div></div>', unsafe_allow_html=True)
+            b = st.columns([1.2, 1, 1, 1])
+            botones = [('r_Interesado', '✔ Interesado · pasa a evaluación', 'Interesado'), ('r_Volver', '↻ Volver a llamar', 'Volver a llamar'),
+                       ('r_NoContesta', '✆ No contesta', 'No contesta'), ('r_NoInteresado', '✕ No interesado', 'No interesado')]
+            for col, (key, etq, valor) in zip(b, botones):
+                if col.button(etq, key=key, width='stretch'):
+                    res[c.ID_REGISTRO] = valor; st.rerun()
+    with der:
+        filas = ''
+        for _, r in pend.iloc[1:7].iterrows():
+            g0 = str(r.GRUPO).split()[0]
+            cls = 'b-teal' if g0 in ('A1', 'A2') else 'b-tealsoft'
+            filas += (f'<div class="fila"><span class="badge {cls}" style="min-width:38px;text-align:center">{g0}</span>'
+                      f'<div><div class="id">{r.ID_REGISTRO}</div><div class="of">{r.OFERTA}</div></div><div class="pp">{r.PROBABILIDAD:.0%}</div></div>')
+        st.markdown(f"""<div class="card" style="padding:18px 20px"><div class="ptit">Siguen en tu cola</div>
+<div class="nota">Ordenados por probabilidad · sin clientes en riesgo</div>{filas}
+<div class="nota" style="margin-top:10px">Los grupos B y C salen por WhatsApp y SMS automáticos; no entran a la cola de llamadas.</div></div>""", unsafe_allow_html=True)
         st.write('')
-        b = st.columns(len(RESULTADOS))
-        for col, (etq, valor) in zip(b, RESULTADOS.items()):
-            if col.button(etq, width='stretch', type='primary' if valor == 'Interesado' else 'secondary', key=f'{valor}-{c.ID_REGISTRO}'):
-                res[c.ID_REGISTRO] = valor; st.rerun()
-        with st.expander('Ver los siguientes 10 de mi cola'):
-            cola = pend.iloc[1:11].copy(); cola['Prob.'] = cola.PROBABILIDAD * 100
-            cola['Por qué'] = cola.MOTIVO_1.map(lambda m: frase(m) if isinstance(m, str) else '')
-            cola['Semáforo'] = cola.SEMAFORO.astype(str).map({'Verde': '🟢', 'Amarillo': '🟡'})
-            st.dataframe(cola[['ID_REGISTRO', 'Prob.', 'Semáforo', 'OFERTA', 'Por qué']].rename(columns={'ID_REGISTRO': 'Cliente', 'OFERTA': 'Qué ofrecer'}),
-                         hide_index=True, width='stretch',
-                         column_config={'Prob.': st.column_config.ProgressColumn(format='%.0f %%', min_value=0, max_value=100)})
-
-# ================================================================== MIS RESULTADOS
-with tabs[2]:
-    if not res:
-        st.info('Aún no registras contactos. Aparecerán aquí y podrás descargarlos al final del día.')
-    else:
-        r = pd.DataFrame({'ID_REGISTRO': list(res), 'Resultado': list(res.values())}).merge(
-            radar[['ID_REGISTRO', 'PROBABILIDAD', 'GRUPO', 'OFERTA']], on='ID_REGISTRO', how='left')
-        cnt = r.Resultado.value_counts(); k = st.columns(4)
-        for col, (etq, v) in zip(k, RESULTADOS.items()):
-            kpi(col, etq.split()[0], v, int(cnt.get(v, 0)), f'{cnt.get(v, 0) / len(r):.0%} de los contactos')
-        st.write('')
-        st.dataframe(r.assign(PROBABILIDAD=r.PROBABILIDAD * 100).rename(columns={
-            'ID_REGISTRO': 'Cliente', 'PROBABILIDAD': 'Prob.', 'GRUPO': 'Grupo', 'OFERTA': 'Oferta'}), hide_index=True, width='stretch',
-            column_config={'Prob.': st.column_config.ProgressColumn(format='%.0f %%', min_value=0, max_value=100)})
-        a, b2 = st.columns(2)
-        a.download_button('⬇️ Descargar mis resultados', r.to_csv(index=False).encode('utf-8'), 'resultados_llamadas.csv', 'text/csv', width='stretch')
-        if b2.button('↩️ Deshacer último registro', width='stretch'):
-            res.pop(list(res)[-1]); st.rerun()
-    st.caption('Los resultados se guardan mientras la sesión esté abierta: descárgalos antes de cerrar.')
+        st.markdown(f"""<div class="card" style="padding:18px 20px"><div class="ptit">Ya llamados hoy</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+<div class="cnt" style="background:#DCFCE7;color:#166534"><div class="v">{c_int}</div><div class="k">Interesados</div></div>
+<div class="cnt" style="background:#FEF3C7;color:#92400E"><div class="v">{c_vol}</div><div class="k">Volver a llamar</div></div>
+<div class="cnt" style="background:#F1F5F9;color:#475569"><div class="v">{c_noc}</div><div class="k">No contestan</div></div>
+<div class="cnt" style="background:#FEE2E2;color:#B91C1C"><div class="v">{c_noi}</div><div class="k">No interesados</div></div></div></div>""", unsafe_allow_html=True)
+        if res:
+            rr = pd.DataFrame({'ID_REGISTRO': list(res), 'Resultado': list(res.values())})
+            st.download_button('⬇️ Descargar mis resultados', rr.to_csv(index=False).encode('utf-8'), 'resultados_llamadas.csv', 'text/csv', width='stretch')
+            if st.button('↩️ Deshacer último', width='stretch'):
+                res.pop(list(res)[-1]); st.rerun()
+    st.caption('Ningún criterio usa género, estado civil ni edad. Los resultados viven mientras la sesión esté abierta: descárgalos antes de cerrar.')
 
 if not ss.admin:
     st.stop()
 
-# ================================================================== ADMIN · CAPACIDAD Y ROI
-with tabs[3]:
-    k = st.columns(4)
-    kpi(k[0], '🏦', 'Créditos captados', n(captados), f'captura del banco {ss.captura:.0%} (supuesto)')
-    kpi(k[1], '💰', 'Ingreso esperado', soles(ingreso), f'ticket {soles(ss.ticket)} · margen {ss.margen:.0%}')
-    kpi(k[2], '🧾', 'Costo de planilla', soles(costo), f'{ase} asesores × {soles(ss.costo_asesor)}')
-    kpi(k[3], '📈', 'ROI de campaña', f'{(ingreso - costo) / costo:.0%}', f'al azar: {(ingreso - costo_az) / costo_az:.0%}')
-    st.write('')
-    c1, c2 = st.columns([1.3, 1])
-    with c1:
-        with caja('Desembolsos esperados según el tamaño del equipo', 'Con el radar cada asesor llama primero a los clientes más probables'):
-            filas = [{'Asesores': a, 'Con el radar': eleg.head(a * ss.prod).sum(), 'Al azar': min(a * ss.prod, len(eleg)) * tasa}
-                     for a in range(1, max(ase_az, 10) * 2)]
-            eq = pd.DataFrame(filas).melt('Asesores', var_name='Estrategia', value_name='Desembolsos')
-            st.altair_chart(chart(alt.Chart(eq).mark_line(point=True, strokeWidth=3).encode(
-                x='Asesores:Q', y=alt.Y('Desembolsos:Q', title='Desembolsos esperados'),
-                color=alt.Color('Estrategia:N', scale=alt.Scale(domain=['Con el radar', 'Al azar'], range=[AZUL, '#94A3B8']), title=None)), 300), width='stretch')
-    with c2:
-        with caja('Radar vs llamar al azar', f'Para lograr {n(esp_c)} desembolsos esperados'):
-            comp = pd.DataFrame({'Indicador': ['Llamadas', 'Asesores', 'Costo de planilla', 'Llamadas por desembolso', 'Costo por crédito captado'],
-                                 'Con el radar': [n(n_cont), n(ase), soles(costo), f'{n_cont / esp_c:.1f}', soles(costo / captados)],
-                                 'Al azar': [n(azar), n(ase_az), soles(costo_az), f'{1 / tasa:.1f}', soles(costo_az / captados)]})
-            st.dataframe(comp, hide_index=True, width='stretch')
-            lista = radar.assign(p=p)[eleg_mask].head(n_cont)[['ID_REGISTRO', 'GRUPO', 'p', 'SEMAFORO', 'CANAL', 'OFERTA', 'MOTIVO_1', 'MOTIVO_2', 'MOTIVO_3']]
-            st.download_button(f'⬇️ Exportar lista de campaña ({n(len(lista))} clientes)', lista.to_csv(index=False).encode('utf-8'),
-                               'lista_campana_octubre.csv', 'text/csv', width='stretch')
-    st.caption('Captura, margen, productividad y costo por asesor son supuestos editables en ⚙️ Supuestos.')
 
-# ================================================================== ADMIN · MODELO
-with tabs[4]:
-    b = bt.copy(); tasa_ag = b.desembolsos.sum() / b.clientes.sum()
-    b['Tasa real'] = b.desembolsos / b.clientes; b['Lift'] = b['Tasa real'] / tasa_ag
-    k = st.columns(4)
-    kpi(k[0], '✅', 'AUC backtest agosto', f'{met["auc_backtest_agosto"]:.3f}', 'entrena may–jul, evalúa ago')
-    kpi(k[1], '🏁', 'AUC Kaggle público', '0.723', 'corte de septiembre')
-    kpi(k[2], '🔝', 'Tasa real decil 1', f'{b["Tasa real"].iloc[0]:.0%}', f'{b.Lift.iloc[0]:.1f}× el promedio ({tasa_ag:.0%})')
-    kpi(k[3], '🔻', 'Tasa real decil 10', f'{b["Tasa real"].iloc[-1]:.0%}', f'{b.Lift.iloc[-1]:.1f}× el promedio')
+# ================================================================== VISTA GERENTE
+with tabs[2]:
+    pz, cz = st.columns([1, 3.3], gap='medium')
+    with pz:
+        with st.container(border=True):
+            st.markdown('<div class="sig">PARÁMETROS DE CAMPAÑA</div>', unsafe_allow_html=True)
+            st.slider('% de cartera a contactar', 5, 100, key='pct', step=5)
+            st.number_input('Contactos por asesor / mes (supuesto)', 100, 5000, key='prod', step=20)
+            st.slider('Tasa de captura del banco (supuesto)', 0.05, 1.0, key='captura', step=0.05)
+            st.number_input('Ticket promedio (S/)', 500, 100000, key='ticket', step=100)
+            st.slider('Margen neto (supuesto)', 0.01, 0.30, key='margen', step=0.01)
+            st.number_input('Costo por asesor / mes (S/)', 500, 20000, key='costo_asesor', step=100)
+            lista = radar.assign(p=p)[eleg_mask].head(n_cont)[['ID_REGISTRO', 'GRUPO', 'p', 'SEMAFORO', 'CANAL', 'OFERTA', 'MOTIVO_1', 'MOTIVO_2', 'MOTIVO_3']]
+            st.download_button('⬇️ Exportar lista al CRM', lista.to_csv(index=False).encode('utf-8'), 'lista_campana_octubre.csv', 'text/csv', width='stretch', type='primary')
+        semc = radar.SEMAFORO.astype(str).value_counts()
+        st.markdown(f"""<div class="card" style="padding:16px 18px;margin-top:12px"><div class="ptit">Semáforo de riesgo</div><div class="nota">Separado del score de propensión</div>
+<div class="cnt" style="background:#DCFCE7;color:#166534;margin-top:8px;display:flex;justify-content:space-between"><b>Verde · contactar</b><b>{n(semc.get('Verde', 0))}</b></div>
+<div class="cnt" style="background:#FEF3C7;color:#92400E;margin-top:8px;display:flex;justify-content:space-between"><b>Amarillo · revisar</b><b>{n(semc.get('Amarillo', 0))}</b></div>
+<div class="cnt" style="background:#FEE2E2;color:#B91C1C;margin-top:8px;display:flex;justify-content:space-between"><b>Rojo · excluidos</b><b>{n(semc.get('Rojo', 0))}</b></div></div>""", unsafe_allow_html=True)
+    with cz:
+        st.markdown('<div style="font-size:1.6rem;font-weight:800">Plan de campaña · octubre 2025 <span class="badge b-oro">ESPERADO SEGÚN EL SCORE</span></div><div class="nota">Mueve los parámetros y los resultados se recalculan</div>', unsafe_allow_html=True)
+        st.write('')
+        colocacion = captados * ss.ticket
+        k = st.columns(5)
+        kpi(k[0], '', 'Desembolsos esperados', n(esperados), 'en toda la cartera')
+        kpi(k[1], '', 'Clientes a contactar', n(n_cont), f'captan el {esp_c / esperados:.0%} ({n(esp_c)})')
+        kpi(k[2], '', 'Llamadas evitadas', f'−{1 - n_cont / azar:.0%}', f'vs {n(azar)} al azar', 'teal')
+        kpi(k[3], '', 'Asesores necesarios', f'{ase} <span style="font-size:1rem;color:#94A3B8">vs {ase_az}</span>', f'{ase_az - ase} liberados')
+        kpi(k[4], '', 'Colocación esperada', f'S/ {colocacion / 1e6:.1f}M', f'{n(esp_c)} × {ss.captura:.0%} × {soles(ss.ticket)}', 'dark')
+        st.write('')
+        g1, g2 = st.columns([1.25, 1])
+        with g1:
+            with caja('¿Por qué no llamar a todos?', '% de desembolsos esperados según % de cartera contactada, ordenada por score'):
+                cur = pd.DataFrame({'x': (pd.RangeIndex(1, N + 1) / N), 'y': (p.cumsum() / esperados).values}).iloc[::200]
+                area = alt.Chart(cur).mark_area(line={'color': TEAL, 'strokeWidth': 3}, color=alt.Gradient(gradient='linear', stops=[
+                    alt.GradientStop(color='#FFFFFF', offset=0), alt.GradientStop(color='#CCFBF1', offset=1)], x1=1, x2=1, y1=1, y2=0)).encode(
+                    x=alt.X('x:Q', axis=alt.Axis(format='%', title=None)), y=alt.Y('y:Q', axis=alt.Axis(format='%', title=None)))
+                azr = alt.Chart(pd.DataFrame({'x': [0, 1], 'y': [0, 1]})).mark_line(strokeDash=[5, 5], color='#94A3B8').encode(x='x:Q', y='y:Q')
+                pto = pd.DataFrame({'x': [ss.pct / 100], 'y': [esp_c / esperados], 't': [f'{ss.pct}% contactado → {esp_c / esperados:.0%} de desembolsos']})
+                punto = alt.Chart(pto).mark_point(filled=True, size=160, color=ORO).encode(x='x:Q', y='y:Q')
+                regla = alt.Chart(pto).mark_rule(color=ORO, strokeDash=[3, 3]).encode(x='x:Q')
+                etq = alt.Chart(pto).mark_text(align='left', dx=10, dy=24, fontWeight=700, color=NAVY).encode(x='x:Q', y='y:Q', text='t:N')
+                st.altair_chart(chart(area + azr + regla + punto + etq, 270), width='stretch')
+        with g2:
+            gg = radar.assign(p=p).groupby('GRUPO', observed=False).agg(cl=('p', 'size'), d=('p', 'sum')).reset_index()
+            filas = ''
+            for _, r in gg.iterrows():
+                gname = str(r.GRUPO); cod, nom = gname.split(' ', 1); pc = r.d / esperados
+                filas += (f'<div class="fila"><span class="badge" style="background:{COL_GRUPO[gname]};color:{"#fff" if cod in ("A1","A2") else "#0F766E"};min-width:34px;text-align:center">{cod}</span>'
+                          f'<div style="width:46%"><div class="id">{nom}</div><div class="of">{n(r.cl)} clientes · {ACCIONES[gname][0]}</div></div>'
+                          f'<div style="flex:1;height:8px;background:#F1F5F9;border-radius:999px"><div style="width:{pc / 0.4 * 100:.0f}%;max-width:100%;height:8px;background:{COL_GRUPO[gname] if cod != "D" else "#CBD5E1"};border-radius:999px"></div></div>'
+                          f'<div class="pp" style="margin-left:10px">{pc:.0%}</div></div>')
+            st.markdown(f'<div class="card" style="padding:18px 20px"><div class="ptit">A quién y por qué canal</div><div class="nota">% de desembolsos esperados por grupo</div>{filas}</div>', unsafe_allow_html=True)
+        st.write('')
+        hechos = pd.Series(list(res.values())).value_counts() if res else pd.Series(dtype=int)
+        k = st.columns(4)
+        kpi(k[0], '', 'Llamadas hechas (sesión)', len(res), 'registradas por los asesores')
+        kpi(k[1], '', 'Contestaron', len(res) - int(hechos.get('No contesta', 0)), '')
+        kpi(k[2], '', 'Interesados', int(hechos.get('Interesado', 0)), 'pasan a evaluación', 'teal')
+        kpi(k[3], '', 'ROI de campaña', f'{(ingreso - costo) / costo:.0%}', f'al azar {(ingreso - costo_az) / costo_az:.0%} · margen {ss.margen:.0%}', 'dark')
+
+
+# ================================================================== BACKTEST
+with tabs[3]:
+    st.markdown('<div style="font-size:1.6rem;font-weight:800">¿Funciona? Lo probamos con agosto <span class="badge b-tealsoft">VALIDADO CONTRA LA REALIDAD</span></div>'
+                '<div class="nota">Entrena con mayo–julio, predice agosto (un mes que el modelo nunca vio) y compara con quién desembolsó de verdad</div>', unsafe_allow_html=True)
     st.write('')
-    c1, c2 = st.columns([1.4, 1])
-    with c1:
-        with caja('Validación con datos reales de agosto', 'Tasa real de desembolso por decil de score; la línea es el promedio'):
-            barras = alt.Chart(b.assign(top=b.decil <= 3)).mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5).encode(
-                x=alt.X('decil:O', title='Decil (1 = score más alto)', axis=alt.Axis(labelAngle=0)),
-                y=alt.Y('Tasa real:Q', axis=alt.Axis(format='%'), title=None),
-                color=alt.condition('datum.top', alt.value(AZUL), alt.value(GRIS)),
-                tooltip=[alt.Tooltip('desembolsos:Q', format=','), alt.Tooltip('Tasa real:Q', format='.1%'), alt.Tooltip('Lift:Q', format='.2f')])
-            linea = alt.Chart(pd.DataFrame({'y': [tasa_ag]})).mark_rule(strokeDash=[5, 5], color=TINTA).encode(y='y:Q')
-            st.altair_chart(chart(barras + linea, 300), width='stretch')
-    with c2:
-        with caja('Ficha del modelo'):
-            st.markdown('''- **LightGBM** · 280 árboles · `lr=0.05` · `num_leaves=31` · `min_child_samples=200` · `feature_fraction=0.6` · `bagging_fraction=0.8` · `lambda_l2=10` · 3 semillas
-- Entrena con mayo–agosto 2025, mismo peso por mes
-- 47 variables originales + 6 ratios + cambios de 1 y 2 meses (cliente enlazado con su mes anterior, ≈86 %)
-- **Sin historial de TARGET**: bajaba el AUC de 0,723 a 0,695
-- Motivos por cliente: contribuciones SHAP, sin variables demográficas''')
-        st.info('Predice demanda de crédito en **todo el sistema**, no ventas del banco ni riesgo de impago.')
+    b = bt.copy(); b['D'] = 11 - b.decil; b = b.sort_values('D')
+    tasa_ag = b.desembolsos.sum() / b.clientes.sum(); b['tasa'] = b.desembolsos / b.clientes
+    cap20 = b.sort_values('D', ascending=False).desembolsos.head(2).sum() / b.desembolsos.sum()
+    k = st.columns(4)
+    kpi(k[0], '', 'ROC-AUC agosto', f'{met.get("auc_backtest_agosto", 0.729):.3f}', '0.5 = azar · 1.0 = perfecto', 'teal')
+    kpi(k[1], '', 'ROC-AUC en Kaggle', '0.7234', 'envío de septiembre · leaderboard público')
+    kpi(k[2], '', 'Lift en el decil 10', f'{b.tasa.iloc[-1] / tasa_ag:.1f}×', f'pide {b.tasa.iloc[-1] / tasa_ag:.1f} veces más que el promedio', 'oro')
+    kpi(k[3], '', 'Captura real del 20% superior', f'{cap20:.0%}', 'de los desembolsos de agosto', 'dark')
+    st.write('')
+    g1, g2 = st.columns([1.45, 1])
+    with g1:
+        with caja('Tasa real de desembolso por decil de score', 'Si el modelo ordena bien, las barras suben de izquierda a derecha'):
+            b['Decil'] = 'D' + b.D.astype(str); b['col'] = b.D.map(lambda d: 'oro' if d == 10 else 'teal' if d == 9 else 'suave')
+            orden = list(b.Decil)
+            bars = alt.Chart(b).mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5).encode(
+                x=alt.X('D:O', title='Decil de score (D10 = 10% con mayor probabilidad)', axis=alt.Axis(labelAngle=0, labelExpr="'D' + datum.label")),
+                y=alt.Y('tasa:Q', axis=alt.Axis(format='%', title=None)),
+                color=alt.Color('col:N', scale=alt.Scale(domain=['suave', 'teal', 'oro'], range=['#99F6E4', TEAL, ORO]), legend=None))
+            txt = bars.mark_text(dy=-8, fontWeight=700, color=NAVY).encode(text=alt.Text('tasa:Q', format='.0%'), color=alt.value(NAVY))
+            linea = alt.Chart(pd.DataFrame({'y': [tasa_ag], 't': [f'promedio real agosto {tasa_ag:.1%}']})).mark_rule(strokeDash=[6, 4], color=NAVY).encode(y='y:Q')
+            lt = alt.Chart(pd.DataFrame({'y': [tasa_ag], 't': [f'promedio real agosto {tasa_ag:.1%}'], 'x': [1]})).mark_text(align='left', dx=-20, dy=-8, fontWeight=700, color=NAVY).encode(x=alt.X('x:O'), y='y:Q', text='t:N')
+            st.altair_chart(chart(bars + txt + linea + lt, 300), width='stretch')
+    with g2:
+        aporte = [('Modelo completo', 0.726, TEAL), ('Sin demografía', 0.725, TEAL), ('Solo saldos del sistema', 0.698, '#94A3B8'),
+                  ('Solo multibanca', 0.687, '#94A3B8'), ('Solo vida del crédito', 0.606, '#CBD5E1'), ('Azar', 0.500, '#E2E8F0')]
+        filas = ''.join(f'<div class="fila"><div class="id" style="width:42%">{nm}</div><div style="flex:1;height:10px;background:#F1F5F9;border-radius:999px">'
+                        f'<div style="width:{(v - 0.45) / 0.3 * 100:.0f}%;height:10px;background:{cl};border-radius:999px"></div></div><div class="pp" style="margin-left:10px">{v:.3f}</div></div>'
+                        for nm, v, cl in aporte)
+        st.markdown(f"""<div class="card" style="padding:18px 20px"><div class="ptit">¿Qué aporta cada grupo de variables?</div><div class="nota">ROC-AUC en agosto · modelo base de exploración (HistGradientBoosting)</div>{filas}
+<div class="cnt" style="background:#ECFEFF;color:#0F172A;margin-top:12px"><b>Uso responsable:</b> quitar género, estado civil, edad, ingreso, vivienda y educación cuesta solo −0.0009 de AUC.</div></div>""", unsafe_allow_html=True)
+    st.write('')
+    k = st.columns(3)
+    for col, t, d in [(k[0], 'Sin fuga de datos', 'Validación temporal: nunca se entrena con el mes que se evalúa.'),
+                      (k[1], 'Estable', 'Septiembre se parece a agosto: medianas con desvío menor a 3%.'),
+                      (k[2], 'Reproducible', 'Semillas fijas; preparar.py regenera el envío de Kaggle exacto (AUC 0.7234).')]:
+        col.markdown(f'<div class="card" style="padding:14px 18px"><div class="ptit">{t}</div><div class="nota" style="font-size:.9rem;color:#334155">{d}</div></div>', unsafe_allow_html=True)
 
 # ================================================================== ADMIN · CALIDAD DE DATOS
-with tabs[5]:
+with tabs[4]:
     v = met['validacion_septiembre']
     k = st.columns(4)
     kpi(k[0], '🗂️', 'Filas en septiembre', n(v['filas']), 'clientes a puntuar')
@@ -554,8 +597,9 @@ with tabs[5]:
             st.altair_chart(chart(tb + tb.mark_text(dy=-8, color=TINTA).encode(text=alt.Text('Tasa:Q', format='.1%'), color=alt.value(TINTA)), 260), width='stretch')
     with c2:
         with caja('Flujo de datos mensual', '`python preparar.py` carga, valida, reentrena y genera el score'):
-            st.graphviz_chart('''digraph { rankdir=LR; bgcolor="transparent"; node [shape=box, style="rounded,filled", fillcolor="#EFF6FF", color="#1D4ED8", fontname="Helvetica", fontsize=11];
+            st.graphviz_chart('''digraph { rankdir=LR; bgcolor="transparent"; node [shape=box, style="rounded,filled", fillcolor="#CCFBF1", color="#0D9488", fontname="Helvetica", fontsize=11];
                 a [label="CSV o SQL"]; b [label="Validación"]; c [label="Variables"]; d [label="Modelo"]; e [label="Grupos +\\nsemáforo"]; f [label="Dashboard y\\ncola del asesor"];
                 a -> b -> c -> d -> e -> f; }''')
             falt = pd.Series(v['faltantes_%'], name='% faltante').sort_values(ascending=False).rename_axis('Variable').reset_index()
             st.dataframe(falt, hide_index=True, width='stretch', height=200)
+
