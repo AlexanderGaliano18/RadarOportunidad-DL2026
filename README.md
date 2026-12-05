@@ -43,8 +43,8 @@ El paso 4 imprime el AUC del backtest de agosto y deja en `outputs/` el envío p
 |---|---|
 | `data/` | **Vacía.** Aquí van `entrenamiento.csv`, `prueba.csv` y `plantilla_envio.csv` (no se publican por las bases). |
 | `notebooks/` | `01_analisis_y_validacion.ipynb`: exploración, enlace de clientes entre meses, backtest de agosto y comprobación del envío. |
-| `src/` | Preparación, modelo y predicción: `datos.py` (carga CSV o SQLite y validación), `features.py` (enlace de clientes y variables), `modelo.py` (LightGBM, backtest y motivos SHAP), `reglas.py` (grupos de prioridad y semáforo de riesgo). |
-| `models/` | Los 3 modelos LightGBM del envío D (`lgbm_envioD_semilla0-2.txt`) y sus métricas de validación (agregadas, sin datos de clientes). `preparar.py` los regenera. |
+| `src/` | Preparación, modelo y predicción: `datos.py` (carga CSV o SQLite y validación), `features.py` (enlace de clientes y variables), `modelo.py` (LightGBM, backtest y motivos SHAP), `puntuar.py` (puntúa un CSV nuevo con los modelos guardados, sin reentrenar), `reglas.py` (grupos de prioridad y semáforo de riesgo). |
+| `models/` | Los 3 modelos LightGBM del envío D (`lgbm_envioD_semilla0-2.txt`) sus métricas de validación (agregadas, sin datos de clientes) y `demo_sintetico.csv.gz` (3 000 clientes sintéticos para el modo demo). `preparar.py` regenera modelos y métricas. |
 | `outputs/` | Resultados de `preparar.py`: `envio_kaggle.csv`, `radar_septiembre.csv.gz`, `backtest_agosto.csv`, `metricas.json`. |
 | `preparar.py` | Pipeline completo de punta a punta. |
 | `app.py` | MVP en Streamlit. |
@@ -62,9 +62,12 @@ El paso 4 imprime el AUC del backtest de agosto y deja en `outputs/` el envío p
 
 La app abre en **modo demo** con 3 000 clientes **sintéticos** (`models/demo_sintetico.csv.gz`: cada columna se sorteó por separado, ninguna fila es un cliente real) para mostrar el flujo sin datos. Además funciona aunque `data/` y `outputs/` estén vacíos: con **📤 Cargar datos** se sube el corte a puntuar (formato `prueba.csv`) y, opcionalmente, el historial (`entrenamiento.csv`). La app los puntúa con los modelos de `models/` sin reentrenar. Con historial el resultado es idéntico al envío D; sin historial el orden de clientes coincide en 98 % (correlación de Spearman 0,983). Si `outputs/` existe, abre directo con septiembre.
 
-- **Dashboard:** desembolsos esperados, clientes prioritarios, lista de llamadas, llamadas evitadas vs llamar al azar, asesores necesarios, cartera por grupo, semáforo y top de oportunidades.
-- **Llamar ahora (asesor):** un cliente a la vez con su probabilidad, prioridad, semáforo, qué ofrecer, por qué llamarlo (3 motivos del score en lenguaje simple), **simulador de ahorro** (cuánto paga hoy por su deuda en otras entidades vs la cuota con el banco; tasas y plazo editables) que alimenta el guion, y botones para registrar el resultado.
-- **Administrador** (🔐, demo: `admin` / `admin123`): capacidad y ROI, validación del modelo y calidad de datos.
+- **📊 Dashboard:** desembolsos esperados, clientes prioritarios, lista de llamadas, llamadas evitadas vs llamar al azar, asesores necesarios, cartera por grupo, semáforo, distribución del score, motivos y top de oportunidades.
+- **📞 Mi cola de llamadas (asesor):** un cliente a la vez con su probabilidad, semáforo, qué ofrecer, por qué llamarlo (3 motivos del score en lenguaje simple), qué decir, **simulador de ahorro** (cuota que paga hoy por su deuda en otras entidades vs la cuota con el banco; tasas y plazo editables en ⚙️ Supuestos) y botones para registrar el resultado (interesado, volver a llamar, no contesta, no interesado).
+- **Administrador** (🔐, demo: `admin` / `admin123`; en Streamlit Cloud se cambian en *Secrets* con `admin_user` y `admin_pass`):
+  - **👔 Vista gerente:** parámetros de campaña, KPIs, colocación esperada, curva de captura, desembolsos por grupo y canal, ROI y exportación de la lista al CRM.
+  - **✅ Backtest:** AUC de agosto y de Kaggle, tasa real por decil y lift. El gráfico "¿Qué aporta cada grupo de variables?" usa un modelo base de exploración (HistGradientBoosting, AUC 0.726), no el modelo final.
+  - **🧪 Calidad de datos:** validación del corte, tasa por mes, faltantes y flujo de datos.
 
 Grupos: A1/A2 (probabilidad ≥ 40 %, llamada), B (25–40 %, WhatsApp), C (12–25 %, SMS/app), D (< 12 %, no contactar). El semáforo rojo (calificación Deficiente/Dudoso/Pérdida o atraso > 30 días) excluye al cliente de la oferta. Ninguna acción usa género, estado civil ni edad.
 
