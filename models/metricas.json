@@ -1,0 +1,32 @@
+{
+  "auc_backtest_agosto": 0.7289,
+  "tasa_target_por_mes": {
+    "2025-05-31": 0.1816,
+    "2025-06-30": 0.1821,
+    "2025-07-31": 0.284,
+    "2025-08-31": 0.1936
+  },
+  "clientes_septiembre": 68248,
+  "validacion_septiembre": {
+    "columnas_faltantes": [],
+    "filas": 68248,
+    "ids_duplicados": 0,
+    "faltantes_%": {
+      "ANTIGUEDAD_PRIMER_DESEM_ENT": 0.05,
+      "MONTO_DESEMBOLSADO_ENT": 0.05,
+      "TASA_MIN_ENT": 0.05,
+      "PLAZO_PROM_MESES_ENT": 0.05,
+      "TASA_MAX_ENT": 0.05,
+      "TICKET_PROMEDIO_DESEM_ENT_ULTTOTAL": 0.05,
+      "NRO_DESEMBOLSOS_ENT_ULT60M": 0.43,
+      "NRO_PRODUCTOS_ENT_ULTTOTAL": 0.05,
+      "PROM_INC_RCC_ULT60M": 0.09,
+      "INGRESO": 0.52,
+      "TIPO_VIVIENDA": 0.01,
+      "NIVEL_EDUCATIVO": 1.23
+    },
+    "avance_negativo": 56,
+    "deriva_mediana_max_%": 2.9,
+    "variables_con_deriva_>10%": {}
+  }
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.ipynb_checkpoints/
+# Los datos de la competencia NO se suben (bases): se copian a data/
+data/*
+!data/README.md
+# Resultados generados por preparar.py
+outputs/*
+!outputs/.gitkeep
