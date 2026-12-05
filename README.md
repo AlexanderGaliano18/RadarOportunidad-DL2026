@@ -60,10 +60,10 @@ El paso 4 imprime el AUC del backtest de agosto y deja en `outputs/` el envío p
 
 ## MVP (app.py)
 
-La app funciona aunque `data/` y `outputs/` estén vacíos: con **📤 Cargar datos** se sube el corte a puntuar (formato `prueba.csv`) y, opcionalmente, el historial (`entrenamiento.csv`). La app los puntúa con los modelos de `models/` sin reentrenar. Con historial el resultado es idéntico al envío D; sin historial el orden de clientes coincide en 98 % (correlación de Spearman 0,983). Si `outputs/` existe, abre directo con septiembre.
+La app abre en **modo demo** con 3 000 clientes **sintéticos** (`models/demo_sintetico.csv.gz`: cada columna se sorteó por separado, ninguna fila es un cliente real) para mostrar el flujo sin datos. Además funciona aunque `data/` y `outputs/` estén vacíos: con **📤 Cargar datos** se sube el corte a puntuar (formato `prueba.csv`) y, opcionalmente, el historial (`entrenamiento.csv`). La app los puntúa con los modelos de `models/` sin reentrenar. Con historial el resultado es idéntico al envío D; sin historial el orden de clientes coincide en 98 % (correlación de Spearman 0,983). Si `outputs/` existe, abre directo con septiembre.
 
 - **Dashboard:** desembolsos esperados, clientes prioritarios, lista de llamadas, llamadas evitadas vs llamar al azar, asesores necesarios, cartera por grupo, semáforo y top de oportunidades.
-- **Llamar ahora (asesor):** un cliente a la vez con su probabilidad, prioridad, semáforo, qué ofrecer, por qué llamarlo (3 motivos del score en lenguaje simple), guion y botones para registrar el resultado.
+- **Llamar ahora (asesor):** un cliente a la vez con su probabilidad, prioridad, semáforo, qué ofrecer, por qué llamarlo (3 motivos del score en lenguaje simple), **simulador de ahorro** (cuánto paga hoy por su deuda en otras entidades vs la cuota con el banco; tasas y plazo editables) que alimenta el guion, y botones para registrar el resultado.
 - **Administrador** (🔐, demo: `admin` / `admin123`): capacidad y ROI, validación del modelo y calidad de datos.
 
 Grupos: A1/A2 (probabilidad ≥ 40 %, llamada), B (25–40 %, WhatsApp), C (12–25 %, SMS/app), D (< 12 %, no contactar). El semáforo rojo (calificación Deficiente/Dudoso/Pérdida o atraso > 30 días) excluye al cliente de la oferta. Ninguna acción usa género, estado civil ni edad.

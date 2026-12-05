@@ -51,6 +51,9 @@ div[data-testid="stVerticalBlockBorderWrapper"] {background: #fff; border-radius
 .verde {background: #DCFCE7; color: #166534;} .amarillo {background: #FEF3C7; color: #92400E;} .rojo {background: #FEE2E2; color: #991B1B;}
 .alta {background: #FFEDD5; color: #9A3412;} .media {background: #DBEAFE; color: #1E40AF;} .baja {background: #F1F5F9; color: #334155;}
 .guion {background: #EFF6FF; border-left: 4px solid #1D4ED8; padding: 14px 18px; border-radius: 10px; font-size: 1.04rem; line-height: 1.55; color: #0F172A;}
+.ahorro {background: linear-gradient(120deg, #ECFDF5, #F0FDF4); border: 1px solid #BBF7D0; border-radius: 14px; padding: 14px 18px; margin: 4px 0 12px 0;}
+.ahorro .fila {display: flex; align-items: center; gap: 18px; margin: 6px 0;} .ahorro .num {font-size: 1.45rem; font-weight: 750; color: #0F172A;}
+.ahorro .mini {font-size: .8rem; color: #475569;} .ahorro .flecha {font-size: 1.4rem; color: #94A3B8;} .verdeok {color: #15803D !important;}
 .mot {background: #F8FAFC; border: 1px solid #E5E9F2; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px;}
 .etq {font-size: .76rem; color: #64748B; text-transform: uppercase; letter-spacing: .05em; font-weight: 600;}
 div[data-testid="stTabs"] button p {font-size: 1rem; font-weight: 600;}
@@ -99,11 +102,15 @@ FRASES = {
     'Meses de vigencia del crédito': 'Tiempo que lleva con su crédito actual',
     'Antigüedad en el sistema': 'Cliente con historia en el sistema financiero',
     'Ticket promedio de desembolso': 'Suele pedir montos altos',
+    'Variación de saldo en el sistema (3M)': 'Su deuda en el sistema se movió en los últimos 3 meses',
+    'Saldo de consumo promedio (3M)': 'Tiene saldo de consumo activo',
+    'Deuda total en el sistema': 'Tiene deuda importante en el sistema',
+    'Tasa actual': 'Paga una tasa alta hoy',
 }
 GUION = {
     'A1 Caliente multibanca': ('Buenos días, le saluda {asesor} del banco. Vemos que maneja créditos en varias entidades. '
-                               'Podemos juntar esas deudas en una sola cuota con nosotros, o ampliarle su crédito actual. '
-                               '¿Le cuento cuánto podría ahorrar al mes?'),
+                               'Si junta esas deudas en una sola cuota con nosotros, podría pagar alrededor de {ahorro} menos al mes. '
+                               '¿Le envío la simulación?'),
     'A2 Caliente leal': ('Buenos días, le saluda {asesor} del banco. Por su buen historial con nosotros tiene un monto '
                          'pre-aprobado para ampliar o renovar su crédito. ¿Le gustaría conocer la cuota?'),
     'B Tibio alto': ('Hola, soy {asesor} del banco 👋 Por ser cliente tiene una oferta de crédito pre-aprobada. '
@@ -122,6 +129,23 @@ def frase(m):
         if m.startswith(pre):
             return f'Cambió su {m[len(pre):].lower()} {cuando}'
     return m
+
+
+def cuota(monto, tea, meses):
+    i = (1 + tea) ** (1 / 12) - 1
+    return monto * i / (1 - (1 + i) ** -meses) if monto > 0 else 0.0
+
+
+def simular(c):
+    """Compra de deuda si tiene deuda fuera del banco; si no, ampliación por su ticket habitual."""
+    ss_ = st.session_state
+    if c.DEUDA_OTRAS > 500:
+        hoy, banco = cuota(c.DEUDA_OTRAS, ss_.tasa_ref, ss_.plazo), cuota(c.DEUDA_OTRAS, ss_.tasa_banco, ss_.plazo)
+        return {'tipo': 'compra', 'monto': c.DEUDA_OTRAS, 'cuota_hoy': hoy, 'cuota_banco': banco, 'ahorro': max(hoy - banco, 0)}
+    monto = c.TICKET_PROMEDIO_DESEM_ENT_ULTTOTAL if pd.notna(c.TICKET_PROMEDIO_DESEM_ENT_ULTTOTAL) else 5000
+    q = cuota(monto, ss_.tasa_banco, ss_.plazo)
+    carga = f'{q / c.INGRESO:.0%}' if pd.notna(c.INGRESO) and c.INGRESO > 0 else 's/d'
+    return {'tipo': 'ampliacion', 'monto': monto, 'cuota_banco': q, 'ahorro': 0, 'carga': carga}
 
 
 # ------------------------------------------------------------------ datos
@@ -178,19 +202,16 @@ def zona_carga(clave):
 ss = st.session_state
 radar_local, bt, met = cargar_local()
 radar = ss.get('radar_subido', radar_local)
-if radar is None:
-    st.markdown("""<div class="hero"><h1>📡 Radar de oportunidad</h1>
-<p>Sube el corte de clientes para generar el score, el dashboard y la cola de llamadas.</p></div>""", unsafe_allow_html=True)
-    if not any(MOD.glob('lgbm_envioD_semilla*.txt')):
-        st.error('No hay modelos en models/. Corre primero:  python preparar.py'); st.stop()
-    with st.container(border=True):
-        st.markdown('#### 📤 Cargar datos')
-        zona_carga('inicio')
-    st.stop()
 FUENTE = ss.get('fuente', 'outputs/ · corte septiembre 2025')
+DEMO = False
+if radar is None:
+    # Sin datos reales: modo demo con clientes SINTÉTICOS (cada columna sorteada por separado, ninguna fila es real)
+    radar = enriquecer(pd.read_csv(MOD / 'demo_sintetico.csv.gz'))
+    FUENTE = 'Modo demo · clientes sintéticos · sube tus datos en 📤'
+    DEMO = True
 
 ss.setdefault('resultados', {}); ss.setdefault('admin', False)
-for k, v in {'pct': 30, 'prod': 1320, 'factor': 1.0, 'captura': 0.30, 'ticket': 5100, 'margen': 0.03, 'costo_asesor': 4500}.items():
+for k, v in {'pct': 30, 'prod': 1320, 'factor': 1.0, 'captura': 0.30, 'ticket': 5100, 'margen': 0.03, 'costo_asesor': 4500, 'tasa_ref': 0.45, 'tasa_banco': 0.30, 'plazo': 24}.items():
     ss.setdefault(k, v)
 res = ss['resultados']
 
@@ -237,6 +258,10 @@ with acc:
         st.number_input('Ticket promedio (S/)', 500, 100000, key='ticket', step=100)
         st.slider('Margen neto sobre el monto', 0.01, 0.30, key='margen', step=0.01)
         st.number_input('Costo mensual por asesor (S/)', 500, 20000, key='costo_asesor', step=100)
+        st.markdown('**Simulador de ahorro (ficha del asesor)**')
+        st.slider('Tasa que hoy paga en otras entidades (TEA)', 0.15, 1.20, key='tasa_ref', step=0.01)
+        st.slider('Tasa que ofrece el banco (TEA)', 0.10, 0.80, key='tasa_banco', step=0.01)
+        st.number_input('Plazo de la oferta (meses)', 6, 72, key='plazo', step=6)
         st.caption('Supuestos: no están en la base; ajústalos con datos del banco.')
 
 nombres = ['📊 Dashboard', '📞 Llamar ahora', '🗂️ Mis resultados']
@@ -246,6 +271,8 @@ tabs = st.tabs(nombres)
 
 # ================================================================== DASHBOARD
 with tabs[0]:
+    if DEMO:
+        st.info('🧪 **Modo demo** con clientes sintéticos para mostrar el flujo. Para usar la cartera real, sube `prueba.csv` en **📤 Cargar datos** (arriba a la derecha).')
     k = st.columns(5)
     kpi(k[0], '🎯', 'Desembolsos esperados', n(esperados), f'tasa de {tasa:.1%} sobre {n(N)} clientes')
     kpi(k[1], '🔥', 'Clientes prioritarios', n(prio.sum()), f'grupos A1 + A2 · {p[prio].sum() / esperados:.0%} de los desembolsos')
@@ -353,8 +380,21 @@ with tabs[1]:
             mots = [x for x in [c.MOTIVO_1, c.MOTIVO_2, c.MOTIVO_3] if isinstance(x, str) and x]
             for m in mots or ['Su perfil se parece al de clientes que sí tomaron crédito']:
                 st.markdown(f'<div class="mot">✔️ {frase(m)}</div>', unsafe_allow_html=True)
+            sim = simular(c)
+            if sim['tipo'] == 'compra':
+                st.markdown(f"""<div class="ahorro"><div class="etq">💡 Simulador de compra de deuda · {ss.plazo} meses</div>
+<div class="fila"><div><div class="mini">Hoy paga aprox.</div><div class="num">{soles(sim['cuota_hoy'])}</div></div>
+<div class="flecha">→</div><div><div class="mini">Con nosotros</div><div class="num">{soles(sim['cuota_banco'])}</div></div>
+<div class="flecha">=</div><div><div class="mini">Ahorra al mes</div><div class="num verdeok">{soles(sim['ahorro'])}</div></div></div>
+<div class="mini">Sobre {soles(sim['monto'])} de deuda en otras entidades · tasa {ss.tasa_ref:.0%} → {ss.tasa_banco:.0%} TEA (supuestos editables en ⚙️)</div></div>""", unsafe_allow_html=True)
+            else:
+                st.markdown(f"""<div class="ahorro"><div class="etq">💡 Simulador de ampliación · {ss.plazo} meses</div>
+<div class="fila"><div><div class="mini">Monto sugerido</div><div class="num">{soles(sim['monto'])}</div></div>
+<div class="flecha">→</div><div><div class="mini">Cuota mensual</div><div class="num">{soles(sim['cuota_banco'])}</div></div>
+<div class="flecha">=</div><div><div class="mini">Cuota / ingreso</div><div class="num">{sim['carga']}</div></div></div>
+<div class="mini">Monto = su ticket habitual · tasa del banco {ss.tasa_banco:.0%} TEA</div></div>""", unsafe_allow_html=True)
             st.markdown('<div class="etq" style="margin-top:10px">Qué decir</div>', unsafe_allow_html=True)
-            st.markdown(f'<div class="guion">{GUION[str(c.GRUPO)].format(asesor=nombre)}</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="guion">{GUION[str(c.GRUPO)].format(asesor=nombre, ahorro=soles(sim['ahorro']))}</div>', unsafe_allow_html=True)
             if sem == 'Amarillo':
                 st.warning('Antes de cerrar: confirma ingresos y que la nueva cuota no supere su capacidad de pago.')
         d = st.columns(6)
